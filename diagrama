@@ -1,0 +1,154 @@
+-- Tabela de Usuários
+CREATE TABLE Usuarios (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL,
+    telefone VARCHAR(20),
+    cargo VARCHAR(50),
+    status VARCHAR(20),
+    ultimo_login DATETIME,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Tabela de Fornecedores
+CREATE TABLE Fornecedores (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cnpj VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(100),
+    telefone VARCHAR(20),
+    endereco VARCHAR(255),
+    cidade VARCHAR(50),
+    estado VARCHAR(50),
+    cep VARCHAR(10),
+    status VARCHAR(20),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Tabela de Clientes
+CREATE TABLE Clientes (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf_cnpj VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(100),
+    telefone VARCHAR(20),
+    endereco VARCHAR(255),
+    cidade VARCHAR(50),
+    estado VARCHAR(50),
+    cep VARCHAR(10),
+    data_nascimento DATE,
+    tipo_cliente VARCHAR(50),
+    classificacao VARCHAR(50),
+    observacoes TEXT,
+    status VARCHAR(20),
+    limite_credito DECIMAL(15,2),
+    data_cadastro DATETIME,
+    representante_id INT,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (representante_id) REFERENCES Usuarios(id)
+);
+
+-- Tabela de Contatos do Cliente
+CREATE TABLE Contatos_Cliente (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    tipo_contato VARCHAR(50),
+    nome_contato VARCHAR(100),
+    email_contato VARCHAR(100),
+    telefone_contato VARCHAR(20),
+    data_contato DATETIME,
+    observacoes TEXT,
+    responsavel_id INT,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (cliente_id) REFERENCES Clientes(id),
+    FOREIGN KEY (responsavel_id) REFERENCES Usuarios(id)
+);
+
+-- Tabela de Receitas
+CREATE TABLE Receitas (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    valor DECIMAL(15,2) NOT NULL,
+    data_receita DATETIME NOT NULL,
+    tipo_receita VARCHAR(50),
+    forma_pagamento VARCHAR(50),
+    status VARCHAR(20),
+    observacoes TEXT,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (cliente_id) REFERENCES Clientes(id)
+);
+
+-- Tabela de Despesas
+CREATE TABLE Despesas (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    fornecedor_id INT NOT NULL,
+    valor DECIMAL(15,2) NOT NULL,
+    data_despesa DATETIME NOT NULL,
+    tipo_despesa VARCHAR(50),
+    forma_pagamento VARCHAR(50),
+    status VARCHAR(20),
+    observacoes TEXT,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (fornecedor_id) REFERENCES Fornecedores(id)
+);
+
+-- Tabela de Banco
+CREATE TABLE Banco (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nome_banco VARCHAR(100) NOT NULL,
+    agencia VARCHAR(20),
+    conta VARCHAR(20) NOT NULL UNIQUE,
+    tipo_conta VARCHAR(50),
+    saldo DECIMAL(15,2),
+    gerente VARCHAR(100),
+    telefone_contato VARCHAR(20),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Tabela de Cartões
+CREATE TABLE Cartoes (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    banco_id INT NOT NULL,
+    numero_cartao VARCHAR(20) NOT NULL UNIQUE,
+    titular VARCHAR(100) NOT NULL,
+    limite DECIMAL(15,2),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (banco_id) REFERENCES Banco(id)
+);
+
+-- Tabela de Contas
+CREATE TABLE Contas (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    saldo DECIMAL(15,2),
+    tipo_conta VARCHAR(50),
+    status VARCHAR(20),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (cliente_id) REFERENCES Clientes(id)
+);
+
+-- Tabela de Pagamentos
+CREATE TABLE Pagamentos (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    conta_id INT NOT NULL,
+    valor DECIMAL(15,2) NOT NULL,
+    data_pagamento DATETIME NOT NULL,
+    forma_pagamento VARCHAR(50),
+    status VARCHAR(20),
+    responsavel_id INT,
+    observacoes TEXT,
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (conta_id) REFERENCES Contas(id),
+    FOREIGN KEY (responsavel_id) REFERENCES Usuarios(id)
+);
